@@ -12,12 +12,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.jdbc.Sql;
 
 import com.spring_class.dscommerce.entities.Product;
 
 import jakarta.validation.ConstraintViolationException;
 
 @DataJpaTest
+@ActiveProfiles("test")
+@Sql("/sql/products-fixture.sql")
 class ProductRepositoryTests {
 
     @Autowired
