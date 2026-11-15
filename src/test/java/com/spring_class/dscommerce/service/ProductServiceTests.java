@@ -58,7 +58,6 @@ class ProductServiceTests {
     private final Pageable pageable = Pageable.ofSize(1);
 
     @BeforeEach
-    @SuppressWarnings("unused")
     void setUp() {
         product = new Product("Laptop", "High-performance laptop", new BigDecimal("1999.90"),
                 "https://example.com/laptop.jpg");
