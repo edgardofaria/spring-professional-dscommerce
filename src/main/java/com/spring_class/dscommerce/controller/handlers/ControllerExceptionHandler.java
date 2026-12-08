@@ -16,6 +16,7 @@ import com.spring_class.dscommerce.dto.errors.FieldError;
 import com.spring_class.dscommerce.dto.errors.ValidationErrorResponse;
 import com.spring_class.dscommerce.service.exceptions.DataBaseIntegrityViolationException;
 import com.spring_class.dscommerce.service.exceptions.EmailAlreadyExistsException;
+import com.spring_class.dscommerce.service.exceptions.InvalidOrderException;
 import com.spring_class.dscommerce.service.exceptions.OrderNotFoundException;
 import com.spring_class.dscommerce.service.exceptions.ProductNotFoundException;
 import com.spring_class.dscommerce.service.exceptions.UserNotFoundException;
@@ -50,6 +51,11 @@ public class ControllerExceptionHandler {
     @ExceptionHandler(DataBaseIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> dataIntegrityViolation(DataBaseIntegrityViolationException e,
             HttpServletRequest request) {
+        return buildErrorResponse(HttpStatus.UNPROCESSABLE_ENTITY, e, request);
+    }
+
+    @ExceptionHandler(InvalidOrderException.class)
+    public ResponseEntity<ErrorResponse> invalidOrder(InvalidOrderException e, HttpServletRequest request) {
         return buildErrorResponse(HttpStatus.UNPROCESSABLE_ENTITY, e, request);
     }
 

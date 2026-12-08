@@ -1,5 +1,8 @@
 package com.spring_class.dscommerce.service;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,7 +16,9 @@ import com.spring_class.dscommerce.entities.Product;
 import com.spring_class.dscommerce.mapper.OrderMapper;
 import com.spring_class.dscommerce.repositories.OrderRepository;
 import com.spring_class.dscommerce.repositories.ProductRepository;
+import com.spring_class.dscommerce.service.exceptions.InvalidOrderException;
 import com.spring_class.dscommerce.service.exceptions.OrderNotFoundException;
+import com.spring_class.dscommerce.service.exceptions.ProductNotFoundException;
 
 import lombok.RequiredArgsConstructor;
 
@@ -36,8 +41,13 @@ public class OrderService {
     @Transactional
     public OrderDTO insert(OrderRequestDTO request) {
         Order order = new Order(OrderStatus.WAITING_PAYMENT, userService.authenticate());
+        Set<Long> productIds = new HashSet<>();
         for (OrderItemRequestDTO item : request.items()) {
-            Product product = productRepository.getReferenceById(item.productId());
+            if (!productIds.add(item.productId())) {
+                throw new InvalidOrderException("Product " + item.productId() + " appears more than once");
+            }
+            Product product = productRepository.findById(item.productId())
+                    .orElseThrow(() -> new ProductNotFoundException("Product not found: " + item.productId()));
             OrderItem orderItem = new OrderItem(order, product, item.quantity(), product.getPrice());
             order.addItem(orderItem);
         }

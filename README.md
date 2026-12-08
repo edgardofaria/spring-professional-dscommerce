@@ -2,7 +2,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 17"/>
-  <img src="https://img.shields.io/badge/Spring_Boot-3.5.10-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white" alt="Spring Boot"/>
+  <img src="https://img.shields.io/badge/Spring_Boot-3.5.16-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white" alt="Spring Boot"/>
   <img src="https://img.shields.io/badge/Spring_Security-OAuth2-6DB33F?style=for-the-badge&logo=spring-security&logoColor=white" alt="Spring Security OAuth2"/>
   <img src="https://img.shields.io/badge/JWT-Bearer_Token-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white" alt="JWT"/>
   <img src="https://img.shields.io/badge/MapStruct-1.6.3-C70D2C?style=for-the-badge" alt="MapStruct"/>
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  A full-featured e-commerce RESTful API built with Spring Boot 3, featuring embedded OAuth2 Authorization Server, JWT authentication, role-based access control, and complete product, order, and user management.
+  A sample e-commerce REST API built with Spring Boot 3, featuring embedded OAuth2 Authorization Server, JWT authentication, role-based access control, and product catalog, order creation and lookup, and user management.
 </p>
 
 ---
@@ -49,7 +49,7 @@
 
 ## Overview
 
-**dsCommerce** is a full-featured e-commerce RESTful API built on Spring Boot 3. The application embeds its own OAuth2 Authorization Server (Spring Authorization Server), issuing JWT tokens for client authentication, and a Resource Server that enforces access control based on roles (`ROLE_ADMIN`, `ROLE_CLIENT`) and custom permission evaluators.
+**dsCommerce** is a sample e-commerce REST API built on Spring Boot 3. The application embeds its own OAuth2 Authorization Server (Spring Authorization Server), issuing JWT tokens for client authentication, and a Resource Server that enforces access control based on roles (`ROLE_ADMIN`, `ROLE_CLIENT`) and custom permission evaluators.
 
 The domain covers products, categories, orders with line items and payments, and users with fine-grained access control.
 
@@ -76,7 +76,7 @@ The domain covers products, categories, orders with line items and payments, and
 | Layer | Technology |
 |---|---|
 | Language | Java 17 |
-| Framework | Spring Boot 3.5.10 |
+| Framework | Spring Boot 3.5.16 |
 | Security | Spring Security + Spring Authorization Server + OAuth2 Resource Server |
 | Tokens | JWT (JSON Web Token) |
 | Persistence | Spring Data JPA / Hibernate |
@@ -157,15 +157,15 @@ src/
 ### Prerequisites
 
 - **Java 17** or higher
-- **Maven 3.8+** — included via the `mvnw` wrapper (no local install required)
+- **Maven** — the Maven Wrapper downloads the pinned version (no separate install required)
 - **Git**
 
 ### Installation
 
 ```bash
 # Clone the repository
-git clone https://github.com/edgardofaria/dsEcommerce.git
-cd dsEcommerce
+git clone https://github.com/edgardofaria/spring-professional-dscommerce.git
+cd spring-professional-dscommerce
 ```
 
 ### Running the Application
@@ -174,11 +174,15 @@ cd dsEcommerce
 # Linux / macOS
 ./mvnw spring-boot:run
 
-# Windows
-mvnw.cmd spring-boot:run
+# Windows (PowerShell)
+.\mvnw.cmd spring-boot:run
 ```
 
-The API will be available at **`http://localhost:8080`**.
+The API will be available at **`http://localhost:8080`**. To try the public catalog without a token:
+
+```bash
+curl 'http://localhost:8080/products?name=MacBook&page=0&size=5&sort=name,asc'
+```
 
 The H2 web console is accessible at **`http://localhost:8080/h2-console`** with the following credentials:
 
@@ -288,6 +292,8 @@ GET /products?name=notebook&page=0&size=10&sort=name,asc
 | `GET` | `/orders/{id}` | Get order by ID | ADMIN / owner | `200 OK` |
 | `POST` | `/orders` | Create a new order | Auth | `201 Created` |
 
+Send at least one item with a positive product ID and quantity. List each product only once and set its total quantity in that line. The server uses the catalog price for each item. The API returns `422` for invalid or repeated items and `404` when a product does not exist.
+
 ---
 
 ### Users
@@ -390,7 +396,7 @@ All errors follow a consistent JSON structure.
 | `401 Unauthorized` | Missing or invalid token |
 | `403 Forbidden` | Authenticated user lacks permission for the resource |
 | `404 Not Found` | Resource not found |
-| `422 Unprocessable Entity` | Bean validation failure or database integrity violation |
+| `422 Unprocessable Entity` | Validation failure, repeated order item, or database integrity violation |
 
 ---
 
@@ -476,7 +482,7 @@ spring.jpa.database-platform=org.hibernate.dialect.H2Dialect
 spring.jpa.hibernate.ddl-auto=create-drop
 ```
 
-To connect a persistent database (e.g., PostgreSQL), create an `application-prod.properties` file and activate it with:
+The repository includes a `prod` profile for PostgreSQL. Initialize the database schema before starting the app (the profile disables automatic schema creation). Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, and non-demo OAuth2 credentials through `CLIENT_ID` and `CLIENT_SECRET`. Do not use the local test credentials in a deployed instance. Then activate the profile:
 
 ```bash
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=prod
@@ -486,15 +492,17 @@ To connect a persistent database (e.g., PostgreSQL), create an `application-prod
 
 ## Running Tests
 
-```bash
-# Run all tests
-./mvnw test
+[![Tests](https://github.com/edgardofaria/spring-professional-dscommerce/actions/workflows/tests.yml/badge.svg)](https://github.com/edgardofaria/spring-professional-dscommerce/actions/workflows/tests.yml)
 
-# Run tests with coverage report
-./mvnw test jacoco:report
+```bash
+# Run the same verification command as GitHub Actions
+./mvnw --batch-mode --no-transfer-progress verify
+
+# Windows (PowerShell)
+.\mvnw.cmd --batch-mode --no-transfer-progress verify
 ```
 
-> The project currently includes a smoke test that verifies the application context loads successfully. Unit tests for the service layer and integration tests for the controller layer are planned in the roadmap.
+The suite covers the product repository and service, catalog filters and pagination, role checks, and order creation and validation. [GitHub Actions](https://github.com/edgardofaria/spring-professional-dscommerce/actions/workflows/tests.yml) runs it on Java 17 for pushes and pull requests.
 
 ---
 
@@ -537,8 +545,8 @@ The collection is organized into two groups:
 
 ## Roadmap
 
-- [ ] Production profile with PostgreSQL and `application-prod.properties`
-- [ ] Unit test suite (service layer) and integration tests (controller layer)
+- [x] PostgreSQL configuration in `application-prod.properties`
+- [x] Product unit tests and API integration tests for products and orders
 - [ ] Interactive API documentation with Springdoc OpenAPI / Swagger UI
 - [ ] Containerization with Docker and Docker Compose
 - [ ] Payment gateway integration
